@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agro Dias · Sistema de Gestão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --dark-green:#16301f;
+  --dark-green-2:#1e3d28;
+  --olive:#5c6b3e;
+  --olive-light:#8a9a5b;
+  --olive-pale:#eef1e6;
+  --white:#ffffff;
+  --gray-50:#f6f7f4;
+  --gray-100:#eef0ea;
+  --gray-200:#e2e4dc;
+  --gray-300:#c9cdc0;
+  --gray-500:#8b9080;
+  --gray-700:#565b4d;
+  --gray-900:#252a20;
+  --amber:#c9891a;
+  --red:#b6472f;
+  --radius:10px;
+  --radius-lg:16px;
+  --shadow-sm:0 1px 2px rgba(22,48,31,.06);
+  --shadow-md:0 4px 16px rgba(22,48,31,.08);
+  --shadow-lg:0 12px 32px rgba(22,48,31,.14);
+  --font-display:'Sora',sans-serif;
+  --font-body:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:var(--font-body);
+  color:var(--gray-900);
+  background:var(--gray-50);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.01em;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+input,select{font-family:inherit;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* seed texture signature */
+.seed-pattern{
+  background-image:radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px);
+  background-size:16px 16px;
+}
+
+/* ============ LOGIN ============ */
+#login-screen{
+  height:100vh;display:flex;
+}
+.login-brand{
+  flex:1.1;background:linear-gradient(160deg,var(--dark-green) 0%,var(--dark-green-2) 60%,#233f2b 100%);
+  position:relative;overflow:hidden;color:var(--white);
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:56px 64px;
+}
+.login-brand::before{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.10) 1.5px, transparent 1.6px);
+  background-size:22px 22px;opacity:.5;
+}
+.login-brand::after{
+  content:"";position:absolute;right:-140px;bottom:-140px;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle, rgba(138,154,91,.35), transparent 70%);
+}
+.brand-mark{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+.brand-mark .logo-icon{
+  width:40px;height:40px;border-radius:10px;background:var(--olive-light);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.brand-mark span{font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:-.02em;}
+.login-hero{position:relative;z-index:1;max-width:440px;}
+.login-hero .eyebrow{
+  font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--olive-light);font-weight:600;margin-bottom:18px;
+}
+.login-hero h1{font-size:40px;line-height:1.15;font-weight:700;margin-bottom:18px;}
+.login-hero p{color:rgba(255,255,255,.72);font-size:15px;line-height:1.6;}
+.login-stats{display:flex;gap:36px;position:relative;z-index:1;}
+.login-stats div b{display:block;font-family:var(--font-display);font-size:26px;font-weight:700;}
+.login-stats div span{font-size:12px;color:rgba(255,255,255,.65);}
+
+.login-form-wrap{
+  flex:1;display:flex;align-items:center;justify-content:center;background:var(--white);
+}
+.login-form{width:100%;max-width:370px;padding:32px;}
+.login-form h2{font-size:26px;font-weight:700;margin-bottom:6px;}
+.login-form .sub{color:var(--gray-700);font-size:14px;margin-bottom:32px;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--gray-900);margin-bottom:7px;}
+.field input{
+  width:100%;padding:12px 14px;border:1.5px solid var(--gray-200);border-radius:var(--radius);
+  font-size:14px;background:var(--gray-50);transition:.15s;
+}
+.field input:focus{outline:none;border-color:var(--olive);background:var(--white);box-shadow:0 0 0 3px var(--olive-pale);}
+.form-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:24px;}
+.form-row a{color:var(--olive);text-decoration:none;font-weight:600;}
+.check{display:flex;align-items:center;gap:7px;color:var(--gray-700);}
+.btn-primary{
+  width:100%;padding:13px;background:var(--dark-green);color:var(--white);border-radius:var(--radius);
+  font-weight:600;font-size:14.5px;transition:.15s;box-shadow:var(--shadow-sm);
+}
+.btn-primary:hover{background:var(--dark-green-2);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.login-foot{margin-top:26px;text-align:center;font-size:13px;color:var(--gray-700);}
+.login-foot a{color:var(--olive);font-weight:600;text-decoration:none;}
+.divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--gray-300);font-size:12px;}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--gray-200);}
+
+/* ============ APP SHELL ============ */
+#app-screen{display:none;height:100vh;}
+.shell{display:flex;height:100vh;width:100%;}
+
+/* sidebar */
+.sidebar{
+  width:236px;background:var(--dark-green);color:var(--white);
+  display:flex;flex-direction:column;flex-shrink:0;position:relative;
+}
+.sidebar-head{padding:22px 22px 18px;display:flex;align-items:center;gap:10px;}
+.sidebar-head .logo-icon{
+  width:34px;height:34px;border-radius:9px;background:var(--olive-light);
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;
+}
+.sidebar-head span{font-family:var(--font-display);font-weight:700;font-size:17px;}
+.nav-scroll{flex:1;overflow-y:auto;padding:6px 12px;}
+.nav-group{margin-top:16px;}
+.nav-group-label{
+  font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4);
+  padding:0 12px;margin-bottom:6px;font-weight:600;
+}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;color:rgba(255,255,255,.72);
+  font-size:13.5px;font-weight:500;cursor:pointer;transition:.12s;margin-bottom:2px;
+}
+.nav-item .ic{width:18px;text-align:center;font-size:15px;flex-shrink:0;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:var(--white);}
+.nav-item.active{background:var(--olive);color:var(--white);box-shadow:var(--shadow-sm);}
+.sidebar-foot{
+  padding:16px;margin:12px;border-radius:12px;background:rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:10px;
+}
+.avatar{
+  width:34px;height:34px;border-radius:50%;background:var(--olive-light);color:var(--dark-green);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;
+}
+.sidebar-foot .who b{display:block;font-size:12.5px;}
+.sidebar-foot .who span{font-size:11px;color:rgba(255,255,255,.55);}
+
+/* main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.topbar{
+  height:64px;background:var(--white);border-bottom:1px solid var(--gray-200);
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px;flex-shrink:0;
+}
+.topbar-title{font-family:var(--font-display);font-weight:700;font-size:19px;}
+.topbar-right{display:flex;align-items:center;gap:16px;}
+.search-box{
+  display:flex;align-items:center;gap:8px;background:var(--gray-50);border:1px solid var(--gray-200);
+  border-radius:9px;padding:8px 14px;width:260px;color:var(--gray-500);font-size:13px;
+}
+.icon-btn{
+  width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:var(--gray-50);color:var(--gray-700);font-size:15px;position:relative;
+}
+.icon-btn .dot{
+  position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--amber);
+  border:1.5px solid var(--white);
+}
+.content{flex:1;overflow-y:auto;padding:26px 28px 48px;}
+.screen{display:none;}
+.screen.active{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+.page-head h1{font-size:23px;font-weight:700;}
+.page-head p{color:var(--gray-700);font-size:13.5px;margin-top:4px;}
+.btn{
+  padding:10px 16px;border-radius:9px;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:.12s;
+}
+.btn-dark{background:var(--dark-green);color:var(--white);}
+.btn-dark:hover{background:var(--dark-green-2);}
+.btn-olive{background:var(--olive);color:var(--white);}
+.btn-olive:hover{background:#4d5a33;}
+.btn-outline{background:var(--white);color:var(--gray-900);border:1.5px solid var(--gray-200);}
+.btn-outline:hover{border-color:var(--gray-300);}
+.btn-ghost{color:var(--gray-700);padding:8px 10px;}
+.btn-ghost:hover{color:var(--gray-900);}
+
+/* cards / grid */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px;}
+.grid-2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:24px;}
+.card{
+  background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);
+  padding:20px;box-shadow:var(--shadow-sm);
+}
+.kpi .kpi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.kpi-icon{
+  width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;
+}
+.kpi-icon.g{background:var(--olive-pale);color:var(--olive);}
+.kpi-icon.a{background:#fbeed9;color:var(--amber);}
+.kpi-icon.r{background:#f6e2dd;color:var(--red);}
+.kpi-icon.d{background:#e3e8dc;color:var(--dark-green);}
+.badge{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:20px;}
+.badge.up{background:var(--olive-pale);color:var(--olive);}
+.badge.down{background:#f6e2dd;color:var(--red);}
+.kpi h3{font-size:26px;font-weight:700;margin-bottom:3px;}
+.kpi p{font-size:12.5px;color:var(--gray-700);}
+.card-title{font-weight:700;font-size:15px;margin-bottom:2px;}
+.card-sub{font-size:12.5px;color:var(--gray-700);margin-bottom:16px;}
+
+/* fake bar chart */
+.chart{display:flex;align-items:flex-end;gap:12px;height:170px;padding-top:10px;}
+.chart .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.chart .bar{width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--olive-light),var(--olive));}
+.chart .bar-col span{font-size:11px;color:var(--gray-700);}
+.legend-list{display:flex;flex-direction:column;gap:14px;}
+.legend-row{display:flex;align-items:center;gap:10px;}
+.legend-row .sw{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+.legend-row .txt{flex:1;font-size:13px;}
+.legend-row .txt small{display:block;color:var(--gray-500);font-size:11.5px;}
+.legend-row b{font-size:13px;}
+.progress{height:6px;background:var(--gray-100);border-radius:6px;overflow:hidden;margin-top:6px;}
+.progress i{display:block;height:100%;background:var(--olive);border-radius:6px;}
+
+/* table */
+.table-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm);}
+.table-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--gray-200);gap:14px;flex-wrap:wrap;}
+.table-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.chip{
+  padding:7px 13px;border-radius:20px;font-size:12.5px;font-weight:600;background:var(--gray-50);
+  border:1px solid var(--gray-200);color:var(--gray-700);
+}
+.chip.active{background:var(--dark-green);color:var(--white);border-color:var(--dark-green);}
+table{width:100%;border-collapse:collapse;}
+th{
+  text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-500);
+  padding:12px 20px;border-bottom:1px solid var(--gray-200);font-weight:700;background:var(--gray-50);
+}
+td{padding:14px 20px;font-size:13.5px;border-bottom:1px solid var(--gray-100);color:var(--gray-900);}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--gray-50);}
+.cell-main{display:flex;align-items:center;gap:11px;}
+.thumb{
+  width:36px;height:36px;border-radius:9px;background:var(--olive-pale);color:var(--olive);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.cell-main .t small{display:block;color:var(--gray-500);font-size:12px;}
+.tag{padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:700;display:inline-block;}
+.tag.ok{background:var(--olive-pale);color:var(--olive);}
+.tag.low{background:#fbeed9;color:var(--amber);}
+.tag.out{background:#f6e2dd;color:var(--red);}
+.tag.neutral{background:var(--gray-100);color:var(--gray-700);}
+.row-actions{display:flex;gap:6px;}
+.row-actions button{
+  width:30px;height:30px;border-radius:7px;background:var(--gray-50);color:var(--gray-700);font-size:13px;
+}
+.row-actions button:hover{background:var(--gray-100);color:var(--gray-900);}
+.table-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-size:12.5px;color:var(--gray-700);}
+.pager{display:flex;gap:6px;}
+.pager button{width:28px;height:28px;border-radius:7px;border:1px solid var(--gray-200);font-size:12px;}
+.pager button.active{background:var(--dark-green);color:var(--white);border-color:var(--dark-green);}
+
+/* PDV */
+.pdv-wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;height:calc(100vh - 175px);}
+.pdv-left{display:flex;flex-direction:column;gap:16px;min-height:0;}
+.pdv-search{display:flex;gap:10px;}
+.pdv-search input{
+  flex:1;padding:13px 16px;border-radius:var(--radius);border:1.5px solid var(--gray-200);font-size:14px;background:var(--white);
+}
+.pdv-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-content:start;}
+.prod-card{
+  background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;cursor:pointer;transition:.12s;
+}
+.prod-card:hover{border-color:var(--olive);box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.prod-card .ic{
+  width:100%;height:64px;border-radius:8px;background:var(--olive-pale);color:var(--olive);
+  display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:10px;
+}
+.prod-card b{font-size:13px;display:block;margin-bottom:3px;}
+.prod-card span{font-size:12px;color:var(--gray-500);}
+.prod-card .price{color:var(--olive);font-weight:700;font-size:13.5px;margin-top:6px;}
+
+.pdv-right{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);display:flex;flex-direction:column;min-height:0;}
+.pdv-right-head{padding:18px 18px 14px;border-bottom:1px solid var(--gray-200);}
+.pdv-right-head h3{font-size:15px;font-weight:700;}
+.pdv-right-head span{font-size:12px;color:var(--gray-500);}
+.cart-items{flex:1;overflow-y:auto;padding:12px 18px;}
+.cart-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--gray-100);}
+.cart-item .t{flex:1;}
+.cart-item .t b{font-size:13px;display:block;}
+.cart-item .t span{font-size:11.5px;color:var(--gray-500);}
+.qty{display:flex;align-items:center;gap:8px;background:var(--gray-50);border-radius:7px;padding:4px 8px;}
+.qty button{width:18px;height:18px;font-size:13px;color:var(--gray-700);}
+.cart-item .amt{font-weight:700;font-size:13px;width:60px;text-align:right;}
+.pdv-summary{padding:16px 18px;border-top:1px solid var(--gray-200);}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;color:var(--gray-700);margin-bottom:8px;}
+.sum-row.total{font-size:18px;font-weight:700;color:var(--gray-900);margin-top:10px;padding-top:12px;border-top:1px dashed var(--gray-200);}
+.pdv-pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;}
+.pay-opt{
+  padding:10px;border:1.5px solid var(--gray-200);border-radius:8px;text-align:center;font-size:12.5px;font-weight:600;color:var(--gray-700);
+}
+.pay-opt.active{border-color:var(--olive);background:var(--olive-pale);color:var(--olive);}
+
+/* forms / settings */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--gray-200);margin-bottom:22px;flex-wrap:wrap;}
+.tab{padding:11px 4px;margin-right:22px;font-size:13.5px;font-weight:600;color:var(--gray-500);border-bottom:2px solid transparent;cursor:pointer;}
+.tab.active{color:var(--dark-green);border-color:var(--olive);}
+
+/* report filter bar */
+.report-filter-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);
+  padding:14px 16px;margin-bottom:18px;box-shadow:var(--shadow-sm);
+}
+.report-period-label{font-size:12.5px;color:var(--gray-700);display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.report-period-label b{color:var(--gray-900);font-family:var(--font-display);}
+.report-custom-range{display:none;align-items:center;gap:8px;flex-wrap:wrap;}
+.report-custom-range.show{display:flex;}
+.report-custom-range input[type="date"]{
+  padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:12.5px;background:var(--gray-50);color:var(--gray-900);
+}
+.report-custom-range input[type="date"]:focus{outline:none;border-color:var(--olive);background:var(--white);}
+.report-custom-range span{font-size:12px;color:var(--gray-500);}
+.btn-sm{padding:8px 14px;font-size:12.5px;border-radius:8px;}
+.report-kpis{margin-bottom:18px;}
+.report-kpis .kpi h3{font-size:22px;}
+@media (max-width:980px){ .report-kpis{grid-template-columns:repeat(2,1fr);} }
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-grid .full{grid-column:1/-1;}
+.form-grid .field label{font-size:12.5px;font-weight:600;margin-bottom:7px;display:block;color:var(--gray-900);}
+.form-grid .field input,.form-grid .field select,.form-grid .field textarea{
+  width:100%;padding:11px 13px;border:1.5px solid var(--gray-200);border-radius:9px;font-size:13.5px;background:var(--gray-50);
+}
+.switch-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--gray-100);}
+.switch-row .t b{display:block;font-size:13.5px;}
+.switch-row .t span{font-size:12px;color:var(--gray-500);}
+.switch{width:40px;height:23px;border-radius:20px;background:var(--gray-200);position:relative;flex-shrink:0;transition:.15s;}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:var(--white);transition:.15s;box-shadow:var(--shadow-sm);}
+.switch.on{background:var(--olive);}
+.switch.on::after{left:19px;}
+
+/* empty / modal */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(22,48,31,.45);backdrop-filter:blur(2px);
+  align-items:center;justify-content:center;z-index:100;
+}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--white);border-radius:16px;width:420px;max-width:92vw;box-shadow:var(--shadow-lg);overflow:hidden;}
+.modal-head{padding:20px 22px;border-bottom:1px solid var(--gray-200);display:flex;justify-content:space-between;align-items:center;}
+.modal-head h3{font-size:16px;font-weight:700;}
+.modal-close{width:28px;height:28px;border-radius:7px;background:var(--gray-50);color:var(--gray-700);font-size:14px;}
+.modal-body{padding:22px;display:flex;flex-direction:column;gap:14px;}
+
+/* support / help modal */
+.support-card{
+  display:flex;align-items:center;gap:14px;background:var(--olive-pale);border-radius:var(--radius);
+  padding:16px;
+}
+.support-card .support-ic{
+  width:44px;height:44px;border-radius:50%;background:var(--dark-green);color:var(--white);
+  display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;
+}
+.support-card .support-info b{display:block;font-size:14px;font-weight:700;color:var(--gray-900);}
+.support-card .support-info span{display:block;font-size:12.5px;color:var(--gray-700);margin-top:2px;}
+.support-actions{display:flex;gap:10px;}
+.support-actions .btn{flex:1;justify-content:center;display:flex;align-items:center;gap:7px;}
+.support-copy{
+  text-align:center;font-size:11.5px;color:var(--gray-500);padding-top:10px;border-top:1px solid var(--gray-200);
+}
+.modal-foot{padding:16px 22px;border-top:1px solid var(--gray-200);display:flex;justify-content:flex-end;gap:10px;}
+
+.toast{
+  position:fixed;bottom:26px;right:26px;background:var(--dark-green);color:var(--white);
+  padding:14px 20px;border-radius:10px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:10px;z-index:200;transform:translateY(20px);opacity:0;transition:.25s;pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+
+@media(max-width:980px){
+  .sidebar{position:fixed;left:-236px;top:0;bottom:0;z-index:50;transition:.2s;}
+  .sidebar.open{left:0;}
+  .grid-4{grid-template-columns:repeat(2,1fr);}
+  .grid-2{grid-template-columns:1fr;}
+  .pdv-wrap{grid-template-columns:1fr;height:auto;}
+  .search-box{display:none;}
+  .form-grid{grid-template-columns:1fr;}
+  .login-brand{display:none;}
+}
+
+/* ============ EMPTY STATE ============ */
+.empty-state{text-align:center;color:var(--gray-500);padding:36px 20px;font-size:13px;}
+
+/* ============ PRINT (A4 export of report screen) ============ */
+@media print{
+  body{overflow:visible !important;}
+  .sidebar,.topbar,.page-head button,.table-tools,.modal-overlay,#menuBtn,.tabs,.row-actions,.report-filter-bar{display:none !important;}
+  #app-screen,.shell,.main,.content{display:block !important;height:auto !important;overflow:visible !important;}
+  .screen{display:none !important;}
+  .screen.active{display:block !important;}
+  .card,.table-wrap{box-shadow:none !important;border:1px solid #ccc !important;}
+}
+/* ============================
+   MOBILE
+============================ */
+
+@media (max-width: 992px){
+
+body{
+overflow:auto;
+}
+
+/* Sidebar */
+
+.sidebar{
+position:fixed;
+left:-260px;
+top:0;
+bottom:0;
+width:260px;
+z-index:999;
+transition:.3s;
+box-shadow:0 10px 40px rgba(0,0,0,.25);
+}
+
+.sidebar.open{
+left:0;
+}
+
+#menuBtn{
+display:flex !important;
+}
+
+/* Main */
+
+.main{
+width:100%;
+}
+
+.content{
+padding:15px;
+}
+
+/* Topbar */
+
+.topbar{
+height:auto;
+padding:15px;
+flex-wrap:wrap;
+gap:12px;
+}
+
+.topbar-right{
+width:100%;
+justify-content:space-between;
+}
+
+/* Pesquisa */
+
+.search-box{
+display:none;
+}
+
+/* Dashboard */
+
+.grid-4,
+.grid-2{
+display:grid;
+grid-template-columns:1fr;
+gap:15px;
+}
+
+/* KPIs */
+
+.kpi{
+padding:18px;
+}
+
+/* Tabelas */
+
+.table-wrap{
+overflow:hidden;
+border:none;
+background:none;
+box-shadow:none;
+}
+
+table,
+thead,
+tbody,
+th,
+td,
+tr{
+display:block;
+width:100%;
+}
+
+thead{
+display:none;
+}
+
+tbody tr{
+background:#fff;
+border-radius:15px;
+padding:15px;
+margin-bottom:15px;
+box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+tbody td{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px 0;
+border:none;
+}
+
+/* PDV */
+
+.pdv-wrap{
+display:flex;
+flex-direction:column;
+height:auto;
+}
+
+.pdv-grid{
+grid-template-columns:repeat(2,1fr);
+}
+
+.pdv-right{
+margin-top:20px;
+}
+
+/* Produtos */
+
+.prod-card{
+padding:12px;
+}
+
+.prod-card .ic{
+height:55px;
+}
+
+/* Formulários */
+
+.form-grid{
+grid-template-columns:1fr;
+}
+
+.field input,
+.field select,
+.field textarea{
+font-size:16px;
+}
+
+/* Modais */
+
+.modal{
+width:95%;
+max-height:92vh;
+overflow:auto;
+}
+
+/* Login */
+
+.login-form{
+padding:25px;
+max-width:100%;
+}
+
+.login-form h2{
+font-size:24px;
+}
+
+.login-brand{
+display:none;
+}
+
+/* Botões */
+
+.btn,
+.btn-primary{
+width:100%;
+justify-content:center;
+}
+
+/* Tabs */
+
+.tabs{
+overflow:auto;
+white-space:nowrap;
+}
+
+/* Relatórios */
+
+.report-filter-bar{
+flex-direction:column;
+align-items:stretch;
+}
+
+.report-custom-range{
+width:100%;
+}
+
+/* Paginação */
+
+.table-foot{
+flex-direction:column;
+gap:15px;
+}
+
+}
+
+/* CELULARES PEQUENOS */
+
+@media (max-width:600px){
+
+.page-head{
+flex-direction:column;
+align-items:flex-start;
+}
+
+.page-head h1{
+font-size:21px;
+}
+
+.kpi h3{
+font-size:23px;
+}
+
+.pdv-grid{
+grid-template-columns:1fr;
+}
+
+.topbar-title{
+font-size:17px;
+}
+
+.login-form{
+padding:20px;
+}
+
+}
+
+
+/* ==========================================================
+   AGRO DIAS — DESKTOP SÉRIO / ERP
+   Mantém o mobile existente; aplica somente em telas grandes.
+========================================================== */
+.brand-logo{
+  width:48px;height:48px;border-radius:12px;background:#fff;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.12);flex-shrink:0;
+}
+.brand-logo img{width:100%;height:100%;object-fit:contain;padding:3px;display:block;}
+.brand-logo.side{width:46px;height:46px;border-radius:10px;}
+.business-foot{display:none;}
+
+@media (min-width: 993px){
+  :root{
+    --dark-green:#0c2415;
+    --dark-green-2:#12361f;
+    --olive:#2f7d32;
+    --olive-light:#4c9a42;
+    --olive-pale:#eef8ef;
+    --amber:#c6922e;
+    --gray-50:#f4f6f3;
+    --gray-100:#e9ece6;
+    --gray-200:#dfe4da;
+    --gray-300:#c3cbbd;
+    --gray-700:#4b5148;
+    --gray-900:#151915;
+    --radius:6px;
+    --radius-lg:10px;
+    --shadow-sm:0 1px 2px rgba(15,25,20,.06);
+    --shadow-md:0 6px 18px rgba(15,25,20,.08);
+    --shadow-lg:0 18px 48px rgba(15,25,20,.16);
+  }
+
+  body{background:#eef1eb;overflow:hidden;}
+
+  /* Login corporativo */
+  #login-screen{background:#f4f6f3;}
+  .login-brand{
+    flex:1.15;padding:54px 68px;background:linear-gradient(135deg,#07170d 0%,#12361f 55%,#1b4729 100%);
+    border-right:1px solid rgba(255,255,255,.08);
+  }
+  .login-brand::after{width:520px;height:520px;right:-210px;bottom:-210px;background:radial-gradient(circle,rgba(76,154,66,.28),transparent 66%);}
+  .brand-mark{gap:14px;}
+  .brand-mark span{font-size:22px;font-weight:800;letter-spacing:.01em;}
+  .login-hero h1{font-size:42px;line-height:1.12;max-width:560px;}
+  .login-hero p{font-size:16px;max-width:480px;}
+  .login-form-wrap{background:#fff;}
+  .login-form{
+    max-width:405px;padding:38px;border:1px solid var(--gray-200);border-radius:14px;background:#fff;
+    box-shadow:0 14px 44px rgba(12,36,21,.08);
+  }
+  .login-form h2{font-size:25px;}
+  .field input{height:46px;border-radius:7px;background:#fff;border-color:#d8ded2;}
+  .btn-primary{height:46px;border-radius:7px;background:#0c2415;font-weight:700;}
+
+  /* Shell ERP */
+  .shell{background:#eef1eb;}
+  .sidebar{
+    width:278px;background:linear-gradient(180deg,#0b2012 0%,#0f2a18 100%);
+    border-right:1px solid rgba(255,255,255,.08);box-shadow:4px 0 20px rgba(0,0,0,.08);
+  }
+  .sidebar-head{
+    height:76px;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08);gap:12px;
+  }
+  .sidebar-head span{font-size:20px;font-weight:800;letter-spacing:.01em;}
+  .nav-scroll{padding:14px 14px 8px;}
+  .nav-group{margin-top:18px;}
+  .nav-group:first-child{margin-top:4px;}
+  .nav-group-label{font-size:10px;color:rgba(255,255,255,.38);padding:0 10px;margin-bottom:8px;}
+  .nav-item{
+    border-radius:7px;padding:11px 12px;margin-bottom:4px;font-size:13.5px;color:rgba(255,255,255,.72);
+    border:1px solid transparent;
+  }
+  .nav-item .ic{font-size:15px;width:20px;filter:grayscale(.2);}
+  .nav-item:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.07);}
+  .nav-item.active{background:#2f7d32;color:#fff;border-color:rgba(255,255,255,.12);box-shadow:inset 3px 0 0 #d9a63a;}
+  .sidebar-foot{margin:14px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);padding:13px;}
+  .business-foot{
+    display:flex;flex-direction:column;gap:3px;margin:0 14px 14px;padding:13px;border-radius:8px;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);color:#fff;
+  }
+  .business-foot b{font-size:13px;}
+  .business-foot span{font-size:11.5px;color:rgba(255,255,255,.58);}
+  .business-foot strong{font-size:12px;color:#e6c170;margin-top:3px;}
+
+  .main{background:#eef1eb;}
+  .topbar{
+    height:76px;background:#fff;border-bottom:1px solid #dde4d8;padding:0 30px;box-shadow:0 1px 0 rgba(12,36,21,.03);
+  }
+  .topbar-title{font-size:21px;color:#152017;font-weight:800;}
+  .topbar-right{gap:12px;}
+  .search-box{display:flex !important;width:340px;height:40px;border-radius:7px;background:#f7f8f5;border:1px solid #dfe4da;}
+  .icon-btn{width:38px;height:38px;border-radius:7px;background:#f7f8f5;border:1px solid #dfe4da;color:#243126;}
+  .avatar{border-radius:7px;background:#e7f2e5;color:#0c2415;border:1px solid #d3e6cf;}
+
+  .content{padding:28px 32px 42px;}
+  .page-head{align-items:center;margin-bottom:24px;padding-bottom:0;}
+  .page-head h1{font-size:25px;color:#121812;}
+  .page-head p{font-size:13.5px;color:#5b6358;}
+  .btn{border-radius:7px;height:38px;padding:0 15px;font-weight:700;}
+  .btn-dark{background:#0c2415;box-shadow:0 2px 0 rgba(0,0,0,.12);}
+  .btn-outline{background:#fff;border-color:#d8ded2;color:#243126;}
+  .btn-olive{background:#2f7d32;}
+
+  /* Dashboard sério */
+  .grid-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:22px;}
+  .grid-2{grid-template-columns:1.55fr .95fr;gap:18px;margin-bottom:22px;}
+  .card,.table-wrap{
+    border-radius:10px;border:1px solid #dfe4da;background:#fff;box-shadow:0 8px 22px rgba(12,36,21,.045);
+  }
+  .card{padding:20px;}
+  .kpi{min-height:138px;position:relative;overflow:hidden;}
+  .kpi::after{content:"";position:absolute;right:-36px;bottom:-42px;width:118px;height:118px;border-radius:50%;background:rgba(47,125,50,.07);}
+  .kpi-icon{width:42px;height:42px;border-radius:8px;font-size:18px;}
+  .badge{border-radius:5px;font-size:11px;padding:4px 8px;}
+  .kpi h3{font-size:27px;letter-spacing:-.03em;margin-top:6px;color:#111811;}
+  .kpi p{font-size:12.5px;color:#687166;font-weight:600;}
+  .card-title{font-size:16px;color:#151915;}
+  .card-sub{color:#687166;}
+  .chart{height:210px;gap:14px;}
+  .chart .bar{background:linear-gradient(180deg,#4c9a42,#2f7d32);border-radius:5px 5px 2px 2px;}
+
+  /* Tabelas de programa desktop */
+  .table-wrap{overflow:hidden;}
+  .table-head{padding:16px 18px;background:#fff;border-bottom:1px solid #dfe4da;}
+  .table-head .card-title{font-size:16px;}
+  .table-tools{gap:8px;}
+  .chip{border-radius:5px;background:#fff;font-size:12px;border-color:#d9dfd4;color:#4b5148;}
+  .chip.active{background:#0c2415;border-color:#0c2415;color:#fff;}
+  table{display:table;width:100%;border-collapse:separate;border-spacing:0;}
+  thead{display:table-header-group;}
+  tbody{display:table-row-group;}
+  tr{display:table-row;}
+  th,td{display:table-cell;}
+  th{background:#f7f8f5;color:#667060;font-size:11px;padding:12px 16px;border-bottom:1px solid #dfe4da;}
+  td{padding:13px 16px;border-bottom:1px solid #edf0e9;font-size:13.5px;vertical-align:middle;}
+  tbody tr:hover{background:#f8faf6;}
+  .thumb{border-radius:7px;width:38px;height:38px;}
+  .tag{border-radius:5px;font-size:11px;padding:5px 8px;}
+  .row-actions button{width:30px;height:30px;border-radius:6px;border:1px solid #dfe4da;background:#fff;}
+  .table-foot{padding:14px 18px;background:#fff;}
+
+  /* PDV continua como sistema de caixa */
+  .pdv-wrap{grid-template-columns:1.58fr 1fr;height:calc(100vh - 190px);gap:18px;}
+  .pdv-search input{height:44px;border-radius:7px;background:#fff;border-color:#d8ded2;}
+  .pdv-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+  .prod-card{border-radius:8px;padding:14px;box-shadow:0 3px 10px rgba(12,36,21,.035);}
+  .prod-card:hover{transform:none;border-color:#2f7d32;box-shadow:0 8px 20px rgba(12,36,21,.08);}
+  .prod-card .ic{border-radius:7px;height:70px;}
+  .pdv-right{border-radius:10px;box-shadow:0 8px 22px rgba(12,36,21,.045);}
+  .pdv-right-head{background:#f8faf6;}
+  .pay-opt{border-radius:6px;}
+
+  /* Formulários e modais corporativos */
+  .form-grid{gap:16px 18px;}
+  .form-grid .field input,.form-grid .field select,.form-grid .field textarea{border-radius:7px;background:#fff;border-color:#d8ded2;}
+  .modal-overlay{background:rgba(8,24,14,.48);backdrop-filter:blur(3px);}
+  .modal{border-radius:12px;border:1px solid rgba(255,255,255,.28);box-shadow:0 24px 70px rgba(0,0,0,.24);}
+  .modal-head{background:#f8faf6;padding:18px 20px;}
+  .modal-body{padding:20px;}
+  .modal-foot{padding:15px 20px;background:#fff;}
+  .toast{border-radius:7px;bottom:24px;right:28px;}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login-screen">
+  <div class="login-brand seed-pattern">
+    <div class="brand-mark">
+      <div class="brand-logo"><img src="assets/logo.png" alt="Agro Dias"></div>
+      <span>Agro Dias</span>
+    </div>
+    <div class="login-hero">
+      <div class="eyebrow">Gestão do campo à venda</div>
+      <h1>Tudo o que sua loja agropecuária precisa, em um só lugar.</h1>
+      <p>Controle estoque, vendas, clientes e fornecedores com a clareza que o seu negócio merece.</p>
+    </div>
+    <div class="login-stats">
+      <div><b>+2.400</b><span>lojas ativas</span></div>
+      <div><b>98,7%</b><span>satisfação</span></div>
+      <div><b>24/7</b><span>suporte</span></div>
+    </div>
+  </div>
+  <div class="login-form-wrap">
+    <form class="login-form" id="loginForm">
+      <h2 id="loginTitle">Bem-vindo de volta</h2>
+      <div class="sub" id="loginError">Acesse sua conta para continuar</div>
+      <div class="field" id="loginNomeField" style="display:none">
+        <label>Nome completo</label>
+        <input type="text" id="loginNome" placeholder="Seu nome">
+      </div>
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" id="loginEmail" placeholder="voce@agrodias.com.br" required>
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required>
+      </div>
+      <div class="form-row">
+        <label class="check"><input type="checkbox" id="rememberMe" checked> Lembrar de mim</label>
+        <a href="#" id="forgotPasswordLink">Esqueceu a senha?</a>
+      </div>
+      <button type="submit" class="btn-primary" id="loginSubmitBtn">Entrar</button>
+      <div class="login-foot" id="loginFootText">Esqueceu seus dados? <span style="color:var(--olive);font-weight:600;">Fale com o administrador</span></div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app-screen">
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="brand-logo side"><img src="assets/logo.png" alt="Agro Dias"></div>
+      <span>Agro Dias</span>
+    </div>
+    <nav class="nav-scroll">
+      <div class="nav-group">
+        <div class="nav-group-label">Visão geral</div>
+        <div class="nav-item active" data-screen="dashboard" data-roles="admin,funcionario"><span class="ic">▦</span> Dashboard</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Operação</div>
+        <div class="nav-item" data-screen="vendas" data-roles="admin,funcionario"><span class="ic">🛒</span> Vendas (PDV)</div>
+        <div class="nav-item" data-screen="produtos" data-roles="admin,funcionario"><span class="ic">📦</span> Produtos</div>
+        <div class="nav-item" data-screen="categorias" data-roles="admin"><span class="ic">🏷️</span> Categorias</div>
+        <div class="nav-item" data-screen="estoque" data-roles="admin,funcionario"><span class="ic">🗂️</span> Estoque</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Relacionamento</div>
+        <div class="nav-item" data-screen="clientes" data-roles="admin,funcionario"><span class="ic">👤</span> Clientes</div>
+        <div class="nav-item" data-screen="fornecedores" data-roles="admin"><span class="ic">🚚</span> Fornecedores</div>
+        <div class="nav-item" data-screen="funcionarios" data-roles="admin"><span class="ic">🧑‍🌾</span> Funcionários</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Gestão</div>
+        <div class="nav-item" data-screen="relatorios" data-roles="admin"><span class="ic">📊</span> Relatórios</div>
+        <div class="nav-item" data-screen="config" data-roles="admin"><span class="ic">⚙️</span> Configurações</div>
+      </div>
+    </nav>
+    <div class="sidebar-foot" id="profileMenuBtn" style="cursor:pointer">
+      <div class="avatar" id="userAvatar">--</div>
+      <div class="who">
+        <b id="userName">Carregando…</b>
+        <span id="userRole">—</span>
+      </div>
+    </div>
+    <div class="business-foot">
+      <b>Agro Dias</b>
+      <span>Sua colheita em boas mãos</span>
+      <strong>Tel: (75) 99847-0862</strong>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="icon-btn" style="display:none" id="menuBtn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box"><input id="globalSearchInput" placeholder="Buscar produto, cliente, venda…" style="border:none;background:transparent;outline:none;width:100%;font-size:13px;color:var(--gray-900);font-family:inherit"></div>
+        <button class="icon-btn" onclick="window.showNotifications && window.showNotifications()">🔔<span class="dot"></span></button>
+        <button class="icon-btn" onclick="openModal('modal-ajuda')">❓</button>
+        <div class="avatar" id="topAvatar" style="cursor:pointer" onclick="window.handleProfileClick && window.handleProfileClick()">--</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== DASHBOARD ===== -->
+      <section class="screen active" id="screen-dashboard">
+        <div class="page-head">
+          <div>
+            <h1 id="dashGreeting">Olá 👋</h1>
+            <p id="dashDate">Aqui está o resumo da Agro Dias hoje.</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-outline" id="btnPeriodo">📅 Vendas do mês</button>
+            <button class="btn btn-dark" data-screen="vendas" onclick="window.goToScreen && window.goToScreen('vendas')">＋ Nova venda</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card kpi">
+            <div class="kpi-top"><div class="kpi-icon g">💰</div><span class="badge up" id="kpiRevenueBadge">Mês</span></div>
+            <h3 id="kpiRevenue">R$ 0,00</h3><p>Faturamento do mês</p>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-top"><div class="kpi-icon d">🧾</div><span class="badge up" id="kpiTodayBadge">Hoje</span></div>
+            <h3 id="kpiSalesToday">0</h3><p>Vendas de hoje</p>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-top"><div class="kpi-icon a">📦</div><span class="badge down" id="kpiLowStockBadge">Atenção</span></div>
+            <h3 id="kpiLowStock">0</h3><p>Itens com estoque baixo</p>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-top"><div class="kpi-icon r">👤</div><span class="badge up" id="kpiCustomersBadge">Total</span></div>
+            <h3 id="kpiCustomers">0</h3><p>Clientes ativos</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Faturamento por semana</div>
+            <div class="card-sub">Comparativo das últimas 6 semanas</div>
+            <div class="chart" id="dashWeekChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Categorias mais vendidas</div>
+            <div class="card-sub">Participação nas vendas do mês</div>
+            <div class="legend-list" id="dashCategoryLegend"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-head">
+            <div class="card-title" style="margin:0">Últimas vendas</div>
+            <button class="btn btn-outline" onclick="window.goToScreen && window.goToScreen('vendas')">Ver todas</button>
+          </div>
+          <table>
+            <thead><tr><th>Venda</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Status</th><th></th></tr></thead>
+            <tbody id="recentSalesBody">
+              <tr><td colspan="6" style="text-align:center;color:var(--gray-500)">Carregando vendas…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== VENDAS / PDV ===== -->
+      <section class="screen" id="screen-vendas">
+        <div class="page-head">
+          <div><h1>Ponto de Venda</h1><p>Selecione produtos e finalize a venda rapidamente.</p></div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-outline" onclick="window.showToast('Nenhuma venda em espera')">🕘 Vendas em espera</button>
+            <button class="btn btn-outline" onclick="window.showLastReceipt && window.showLastReceipt()">🖨️ Última nota</button>
+          </div>
+        </div>
+        <div class="pdv-wrap">
+          <div class="pdv-left">
+            <div class="pdv-search">
+              <input type="text" id="pdvSearchInput" placeholder="Buscar por nome ou código do produto…">
+              <button class="btn btn-dark" onclick="window.renderPdvGrid && window.renderPdvGrid()">🔍</button>
+            </div>
+            <div class="pdv-grid" id="pdvProductGrid">
+              <div style="grid-column:1/-1;text-align:center;color:var(--gray-500);padding:20px;">Carregando produtos…</div>
+            </div>
+          </div>
+          <div class="pdv-right">
+            <div class="pdv-right-head"><h3>Venda atual</h3><span>Cliente: <b id="pdvCustomerName" style="cursor:pointer;color:var(--olive)" onclick="openModal('modal-novo')">Selecionar cliente</b></span></div>
+            <div class="cart-items" id="cartItemsContainer">
+              <div style="text-align:center;color:var(--gray-500);padding:20px 0;">Carrinho vazio</div>
+            </div>
+            <div class="pdv-summary">
+              <div class="sum-row"><span>Subtotal</span><span id="pdvSubtotal">R$ 0,00</span></div>
+              <div class="sum-row"><span>Desconto</span><span id="pdvDiscount" style="cursor:pointer;color:var(--olive)" onclick="window.promptDiscount && window.promptDiscount()">R$ 0,00 ✎</span></div>
+              <div class="sum-row total"><span>Total</span><span id="pdvTotal">R$ 0,00</span></div>
+              <div class="pdv-pay" id="pdvPayOptions">
+                <div class="pay-opt active" data-method="cartao">💳 Cartão</div>
+                <div class="pay-opt" data-method="dinheiro">💵 Dinheiro</div>
+                <div class="pay-opt" data-method="pix">🔁 Pix</div>
+                <div class="pay-opt" data-method="fiado">📄 Fiado</div>
+              </div>
+              <button class="btn btn-dark" style="width:100%;justify-content:center;padding:13px;" onclick="window.openFinalizeSale && window.openFinalizeSale()">Finalizar venda</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PRODUTOS ===== -->
+      <section class="screen" id="screen-produtos">
+        <div class="page-head">
+          <div><h1>Produtos</h1><p>Gerencie o catálogo completo da loja.</p></div>
+          <button class="btn btn-dark" onclick="openModal('modal-produto')">＋ Novo produto</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head">
+            <div class="table-tools" id="productChips">
+              <div class="chip active" data-cat="">Todos</div>
+            </div>
+            <input id="productSearchInput" placeholder="Buscar produto…" style="padding:9px 14px;border:1.5px solid var(--gray-200);border-radius:20px;font-size:12.5px;">
+          </div>
+          <table>
+            <thead><tr><th>Produto</th><th>Categoria</th><th>SKU</th><th>Preço</th><th>Estoque</th><th>Status</th><th></th></tr></thead>
+            <tbody id="productsTableBody">
+              <tr><td colspan="7" style="text-align:center;color:var(--gray-500)">Carregando produtos…</td></tr>
+            </tbody>
+          </table>
+          <div class="table-foot">
+            <span id="productsCount">Mostrando 0 produtos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CATEGORIAS ===== -->
+      <section class="screen" id="screen-categorias">
+        <div class="page-head">
+          <div><h1>Categorias</h1><p>Organize os produtos por categoria e subcategoria.</p></div>
+          <button class="btn btn-dark" onclick="openModal('modal-categoria')">＋ Nova categoria</button>
+        </div>
+        <div class="grid-4" id="categoryCards"></div>
+        <div class="table-wrap">
+          <div class="table-head"><div class="card-title" style="margin:0">Todas as categorias</div></div>
+          <table>
+            <thead><tr><th>Categoria</th><th>Produtos</th><th>Última atualização</th><th></th></tr></thead>
+            <tbody id="categoriesTableBody">
+              <tr><td colspan="4" style="text-align:center;color:var(--gray-500)">Carregando categorias…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== ESTOQUE ===== -->
+      <section class="screen" id="screen-estoque">
+        <div class="page-head">
+          <div><h1>Estoque</h1><p>Acompanhe níveis, entradas e saídas de mercadoria.</p></div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-outline" onclick="window.openStockModal && window.openStockModal('entrada')">↓ Registrar entrada</button>
+            <button class="btn btn-dark" onclick="window.openStockModal && window.openStockModal('saida')">⇄ Ajustar estoque</button>
+          </div>
+        </div>
+        <div class="grid-4">
+          <div class="card kpi"><div class="kpi-top"><div class="kpi-icon g">📦</div></div><h3 id="stockTotalUnits">0</h3><p>Unidades em estoque</p></div>
+          <div class="card kpi"><div class="kpi-top"><div class="kpi-icon a">⚠️</div></div><h3 id="stockLowCount">0</h3><p>Itens com estoque baixo</p></div>
+          <div class="card kpi"><div class="kpi-top"><div class="kpi-icon r">⛔</div></div><h3 id="stockOutCount">0</h3><p>Itens sem estoque</p></div>
+          <div class="card kpi"><div class="kpi-top"><div class="kpi-icon d">💵</div></div><h3 id="stockTotalValue">R$ 0,00</h3><p>Valor total em estoque</p></div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head">
+            <div class="table-tools" id="stockChips">
+              <div class="chip active" data-filter="todos">Todos</div>
+              <div class="chip" data-filter="baixo">Estoque baixo</div>
+              <div class="chip" data-filter="esgotado">Sem estoque</div>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Produto</th><th>Mín.</th><th>Atual</th><th>Nível</th><th>Status</th></tr></thead>
+            <tbody id="stockTableBody">
+              <tr><td colspan="5" style="text-align:center;color:var(--gray-500)">Carregando estoque…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== CLIENTES ===== -->
+      <section class="screen" id="screen-clientes">
+        <div class="page-head">
+          <div><h1>Clientes</h1><p>Base de clientes pessoa física e produtores rurais.</p></div>
+          <button class="btn btn-dark" onclick="openModal('modal-cliente')">＋ Novo cliente</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head">
+            <div class="table-tools" id="customerChips">
+              <div class="chip active" data-type="">Todos</div>
+              <div class="chip" data-type="produtor">Produtores</div>
+              <div class="chip" data-type="fisica">Pessoa física</div>
+            </div>
+            <input id="customerSearchInput" placeholder="Buscar cliente…" style="padding:9px 14px;border:1.5px solid var(--gray-200);border-radius:20px;font-size:12.5px;">
+          </div>
+          <table>
+            <thead><tr><th>Cliente</th><th>Contato</th><th>Cidade</th><th>Compras</th><th>Total gasto</th><th>Saldo fiado</th><th></th></tr></thead>
+            <tbody id="customersTableBody">
+              <tr><td colspan="7" style="text-align:center;color:var(--gray-500)">Carregando clientes…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== FORNECEDORES ===== -->
+      <section class="screen" id="screen-fornecedores">
+        <div class="page-head">
+          <div><h1>Fornecedores</h1><p>Parceiros que abastecem o seu estoque.</p></div>
+          <button class="btn btn-dark" onclick="openModal('modal-fornecedor')">＋ Novo fornecedor</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><div class="card-title" style="margin:0" id="suppliersCount">Todos os fornecedores</div></div>
+          <table>
+            <thead><tr><th>Fornecedor</th><th>CNPJ</th><th>Categoria fornecida</th><th>Prazo médio</th><th>Status</th><th></th></tr></thead>
+            <tbody id="suppliersTableBody">
+              <tr><td colspan="6" style="text-align:center;color:var(--gray-500)">Carregando fornecedores…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== FUNCIONÁRIOS ===== -->
+      <section class="screen" id="screen-funcionarios">
+        <div class="page-head">
+          <div><h1>Funcionários</h1><p>Equipe e permissões de acesso ao sistema.</p></div>
+          <button class="btn btn-dark" onclick="openModal('modal-funcionario')">＋ Novo funcionário</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><div class="card-title" style="margin:0" id="employeesCount">Equipe</div></div>
+          <table>
+            <thead><tr><th>Funcionário</th><th>Cargo</th><th>E-mail</th><th>Status</th><th></th></tr></thead>
+            <tbody id="employeesTableBody">
+              <tr><td colspan="5" style="text-align:center;color:var(--gray-500)">Carregando funcionários…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== RELATÓRIOS ===== -->
+      <section class="screen" id="screen-relatorios">
+        <div class="page-head">
+          <div><h1>Relatórios</h1><p>Indicadores consolidados para tomada de decisão.</p></div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-outline" id="btnExportCsv" onclick="window.exportReportCSV && window.exportReportCSV()">⬇ Exportar CSV</button>
+            <button class="btn btn-outline" onclick="window.print()">⬇ Exportar PDF</button>
+            <button class="btn btn-dark" onclick="window.printReport80 && window.printReport80()">🖨️ Imprimir 80mm</button>
+          </div>
+        </div>
+
+        <div class="report-filter-bar" id="reportFilterBar">
+          <div class="table-tools" id="reportPeriodChips">
+            <div class="chip" data-period="hoje">Hoje</div>
+            <div class="chip" data-period="semana">Últimos 7 dias</div>
+            <div class="chip active" data-period="mes">Este mês</div>
+            <div class="chip" data-period="ano">Este ano</div>
+            <div class="chip" data-period="tudo">Tudo</div>
+            <div class="chip" data-period="custom">Personalizado</div>
+          </div>
+          <div class="report-custom-range" id="reportCustomRange">
+            <input type="date" id="reportCustomStart">
+            <span>até</span>
+            <input type="date" id="reportCustomEnd">
+            <button class="btn btn-dark btn-sm" id="reportCustomApply">Aplicar</button>
+          </div>
+          <div class="report-period-label"><span>Exibindo:</span> <b id="reportPeriodDisplay">Este mês</b></div>
+        </div>
+
+        <div class="grid-4 report-kpis" id="reportKpis">
+          <div class="card kpi"><div class="kpi-top"><div class="kpi-icon g">💰</div></div><h3 id="repKpiRevenue">R$ 0,00</h3><p>Faturamento no período</p></div>
+          <div class="card kpi"><div class="kpi-top"><div class="kpi-icon d">🧾</div></div><h3 id="repKpiCount">0</h3><p>Vendas no período</p></div>
+          <div class="card kpi"><div class="kpi-top"><div class="kpi-icon a">📊</div></div><h3 id="repKpiTicket">R$ 0,00</h3><p>Ticket médio</p></div>
+          <div class="card kpi"><div class="kpi-top"><div class="kpi-icon r">📦</div></div><h3 id="repKpiItems">0</h3><p>Itens vendidos</p></div>
+        </div>
+
+        <div class="tabs" id="reportTabs">
+          <div class="tab active" data-report="vendas">Vendas</div>
+          <div class="tab" data-report="estoque">Estoque</div>
+          <div class="tab" data-report="financeiro">Financeiro</div>
+          <div class="tab" data-report="clientes">Clientes</div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" id="reportChartTitle">Vendas por mês</div>
+            <div class="card-sub" id="reportChartSub">Últimos 6 meses</div>
+            <div class="chart" id="reportChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" id="reportLegendTitle">Formas de pagamento</div>
+            <div class="card-sub" id="reportLegendSub">Distribuição do período</div>
+            <div class="legend-list" id="reportLegend"></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><div class="card-title" style="margin:0" id="reportTableTitle">Produtos mais vendidos</div></div>
+          <table>
+            <thead id="reportTableHead"><tr><th>Produto</th><th>Categoria</th><th>Qtd. vendida</th><th>Receita</th></tr></thead>
+            <tbody id="reportTableBody">
+              <tr><td colspan="4" style="text-align:center;color:var(--gray-500)">Carregando…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== CONFIGURAÇÕES ===== -->
+      <section class="screen" id="screen-config">
+        <div class="page-head">
+          <div><h1>Configurações</h1><p>Preferências da loja e do sistema.</p></div>
+          <button class="btn btn-dark" onclick="window.saveSettings && window.saveSettings()">Salvar alterações</button>
+        </div>
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">Dados da loja</div>
+          <div class="card-sub">Informações usadas em notas e relatórios</div>
+          <div class="form-grid">
+            <div class="field"><label>Nome fantasia</label><input id="cfgNome" value=""></div>
+            <div class="field"><label>CNPJ</label><input id="cfgCnpj" value=""></div>
+            <div class="field"><label>Telefone</label><input id="cfgTelefone" value=""></div>
+            <div class="field"><label>WhatsApp</label><input id="cfgWhatsapp" value=""></div>
+            <div class="field"><label>E-mail</label><input id="cfgEmail" value=""></div>
+            <div class="field"><label>Logotipo</label><input type="file" id="cfgLogoInput" accept="image/*"></div>
+            <div class="field full"><label>Endereço</label><input id="cfgEndereco" value=""></div>
+            <div class="field full"><label>Rodapé das notas</label><input id="cfgRodape" value=""></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Preferências do sistema</div>
+          <div class="card-sub">Ajuste o comportamento geral da plataforma</div>
+          <div class="switch-row"><div class="t"><b>Alertas de estoque baixo</b><span>Notificar quando um item atingir o mínimo</span></div><div class="switch on" id="cfgAlertaEstoque" onclick="this.classList.toggle('on')"></div></div>
+          <div class="switch-row"><div class="t"><b>Venda fiado</b><span>Permitir vendas a prazo para clientes cadastrados</span></div><div class="switch on" id="cfgVendaFiado" onclick="this.classList.toggle('on')"></div></div>
+          <div class="switch-row"><div class="t"><b>Emissão automática de nota</b><span>Gerar nota fiscal ao finalizar a venda</span></div><div class="switch" id="cfgNotaAutomatica" onclick="this.classList.toggle('on')"></div></div>
+          <div class="switch-row"><div class="t"><b>Backup diário</b><span>Copiar dados do sistema automaticamente</span></div><div class="switch on" id="cfgBackupDiario" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============ MODALS (visual only) ============ -->
+<div class="modal-overlay" id="modal-novo">
+  <div class="modal">
+    <div class="modal-head"><h3>Selecionar cliente</h3><button class="modal-close" onclick="closeModal('modal-novo')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Cliente</label><input list="customerDatalist" id="pdvCustomerInput" placeholder="Buscar cliente…"></div>
+      <datalist id="customerDatalist"></datalist>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-novo')">Cancelar</button><button class="btn btn-dark" onclick="window.setPdvCustomer && window.setPdvCustomer()">Selecionar</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-venda">
+  <div class="modal">
+    <div class="modal-head"><h3>Finalizar venda</h3><button class="modal-close" onclick="closeModal('modal-venda')">✕</button></div>
+    <div class="modal-body">
+      <div class="sum-row"><span>Total a pagar</span><b id="modalVendaTotal">R$ 0,00</b></div>
+      <div class="field"><label>Forma de pagamento</label><select id="modalVendaPayment"><option value="cartao">Cartão de crédito</option><option value="pix">Pix</option><option value="dinheiro">Dinheiro</option><option value="fiado">Fiado</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-venda')">Cancelar</button><button class="btn btn-dark" id="btnConfirmarVenda" onclick="window.finalizeSale && window.finalizeSale()">Confirmar pagamento</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-produto">
+  <div class="modal" style="width:520px">
+    <div class="modal-head"><h3 id="prodModalTitle">Novo produto</h3><button class="modal-close" onclick="closeModal('modal-produto')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="prodId">
+      <div class="form-grid">
+        <div class="field full"><label>Nome do produto</label><input id="prodNome" placeholder="Ex: Ração Frango Corte 40kg"></div>
+        <div class="field"><label>Categoria</label><select id="prodCategoria"></select></div>
+        <div class="field"><label>Fornecedor</label><select id="prodFornecedor"></select></div>
+        <div class="field"><label>SKU</label><input id="prodSku" placeholder="Ex: RC-1023"></div>
+        <div class="field"><label>Código de barras</label><input id="prodBarcode" placeholder="Ex: 7891234567890"></div>
+        <div class="field"><label>Preço de venda (R$)</label><input id="prodPreco" type="number" step="0.01" placeholder="0,00"></div>
+        <div class="field"><label>Custo (R$)</label><input id="prodCusto" type="number" step="0.01" placeholder="0,00"></div>
+        <div class="field"><label>Estoque atual</label><input id="prodEstoque" type="number" placeholder="0"></div>
+        <div class="field"><label>Estoque mínimo</label><input id="prodEstoqueMin" type="number" placeholder="0"></div>
+        <div class="field full"><label>Imagem do produto</label><input type="file" id="prodImagemInput" accept="image/*"></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-produto')">Cancelar</button><button class="btn btn-dark" onclick="window.saveProduct && window.saveProduct()">Salvar produto</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-categoria">
+  <div class="modal">
+    <div class="modal-head"><h3 id="catModalTitle">Nova categoria</h3><button class="modal-close" onclick="closeModal('modal-categoria')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="catId">
+      <div class="field"><label>Nome da categoria</label><input id="catNome" placeholder="Ex: Vacinas e Medicamentos"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-categoria')">Cancelar</button><button class="btn btn-dark" onclick="window.saveCategory && window.saveCategory()">Salvar</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-ajuste">
+  <div class="modal">
+    <div class="modal-head"><h3 id="ajusteModalTitle">Ajustar estoque</h3><button class="modal-close" onclick="closeModal('modal-ajuste')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Produto</label><select id="ajusteProduto"></select></div>
+      <div class="field"><label>Tipo</label><select id="ajusteTipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></div>
+      <div class="field"><label>Quantidade</label><input id="ajusteQtd" type="number" min="1" placeholder="Ex: 20"></div>
+      <div class="field"><label>Motivo</label><select id="ajusteMotivo"><option>Entrada de fornecedor</option><option>Venda manual</option><option>Perda / avaria</option><option>Correção de inventário</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-ajuste')">Cancelar</button><button class="btn btn-dark" onclick="window.confirmStockAdjust && window.confirmStockAdjust()">Confirmar ajuste</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-head"><h3 id="custModalTitle">Novo cliente</h3><button class="modal-close" onclick="closeModal('modal-cliente')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="custId">
+      <div class="field"><label>Nome / Razão social</label><input id="custNome" placeholder="Ex: Fazenda Boa Vista"></div>
+      <div class="field"><label>Tipo</label><select id="custTipo"><option value="produtor">Produtor rural</option><option value="fisica">Pessoa física</option><option value="revenda">Revenda</option></select></div>
+      <div class="field"><label>Telefone</label><input id="custTelefone" placeholder="(00) 00000-0000"></div>
+      <div class="field"><label>E-mail</label><input id="custEmail" placeholder="email@exemplo.com"></div>
+      <div class="field"><label>Cidade</label><input id="custCidade" placeholder="Cidade, UF"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-cliente')">Cancelar</button><button class="btn btn-dark" onclick="window.saveCustomer && window.saveCustomer()">Salvar cliente</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-fornecedor">
+  <div class="modal">
+    <div class="modal-head"><h3 id="suppModalTitle">Novo fornecedor</h3><button class="modal-close" onclick="closeModal('modal-fornecedor')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="suppId">
+      <div class="field"><label>Nome do fornecedor</label><input id="suppNome" placeholder="Ex: AviMax Alimentos Ltda"></div>
+      <div class="field"><label>CNPJ</label><input id="suppCnpj" placeholder="00.000.000/0000-00"></div>
+      <div class="field"><label>Telefone</label><input id="suppTelefone" placeholder="(00) 00000-0000"></div>
+      <div class="field"><label>E-mail</label><input id="suppEmail" placeholder="email@exemplo.com"></div>
+      <div class="field"><label>Categoria fornecida</label><input id="suppCategoria" placeholder="Ex: Rações"></div>
+      <div class="field"><label>Prazo médio (dias)</label><input id="suppPrazo" type="number" placeholder="7"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-fornecedor')">Cancelar</button><button class="btn btn-dark" onclick="window.saveSupplier && window.saveSupplier()">Salvar fornecedor</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-funcionario">
+  <div class="modal">
+    <div class="modal-head"><h3>Novo funcionário</h3><button class="modal-close" onclick="closeModal('modal-funcionario')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Nome completo</label><input id="empNome" placeholder="Ex: Carlos Eduardo"></div>
+      <div class="field"><label>E-mail (login)</label><input id="empEmail" type="email" placeholder="email@agrogestor.com.br"></div>
+      <div class="field"><label>Senha provisória</label><input id="empSenha" type="password" placeholder="Mínimo 6 caracteres"></div>
+      <div class="field"><label>Telefone</label><input id="empTelefone" placeholder="(00) 00000-0000"></div>
+      <div class="field"><label>Cargo / Nível de acesso</label><select id="empCargo"><option value="funcionario">Funcionário (operador de caixa)</option><option value="admin">Administrador</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-funcionario')">Cancelar</button><button class="btn btn-dark" onclick="window.saveEmployee && window.saveEmployee()">Salvar</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-fiado">
+  <div class="modal">
+    <div class="modal-head"><h3>Receber pagamento (fiado)</h3><button class="modal-close" onclick="closeModal('modal-fiado')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="fiadoCustId">
+      <div class="sum-row"><span id="fiadoCustNome">Cliente</span><b id="fiadoSaldoAtual">R$ 0,00</b></div>
+      <div class="field"><label>Valor recebido agora (R$)</label><input id="fiadoValor" type="number" step="0.01" min="0" placeholder="0,00"></div>
+      <div class="field"><label>Forma de pagamento</label><select id="fiadoForma"><option value="dinheiro">Dinheiro</option><option value="pix">Pix</option><option value="cartao">Cartão</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-fiado')">Cancelar</button><button class="btn btn-dark" onclick="window.confirmFiadoPayment && window.confirmFiadoPayment()">Confirmar recebimento</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-ajuda">
+  <div class="modal">
+    <div class="modal-head"><h3>Central de ajuda</h3><button class="modal-close" onclick="closeModal('modal-ajuda')">✕</button></div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;color:var(--gray-700);line-height:1.6;">Este é o sistema de gestão da Agro Dias. Nenhuma ação aqui altera dados reais.</p>
+      <div class="support-card">
+        <div class="support-ic">💬</div>
+        <div class="support-info">
+          <b>CODINGTECH</b>
+          <span>Suporte técnico e desenvolvimento</span>
+          <span>(75) 99238-7468</span>
+        </div>
+      </div>
+      <div class="support-actions">
+        <a class="btn btn-dark" href="https://wa.me/5575992387468" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="btn btn-outline" href="tel:+5575992387468">📞 Ligar</a>
+      </div>
+      <div class="support-copy">© <span id="copyYear"></span> CODINGTECH · Todos os direitos reservados.</div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-dark" onclick="closeModal('modal-ajuda')">Entendi</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ <span id="toastMsg">Ação realizada</span></div>
+
+<script>
+// ---------- NAVIGATION (com controle de permissão) ----------
+const navItems = document.querySelectorAll('.nav-item');
+const screens = document.querySelectorAll('.screen');
+const titles = {
+  dashboard:'Dashboard', vendas:'Vendas (PDV)', produtos:'Produtos', categorias:'Categorias',
+  estoque:'Estoque', clientes:'Clientes', fornecedores:'Fornecedores', funcionarios:'Funcionários',
+  relatorios:'Relatórios', config:'Configurações'
+};
+function goToScreen(key){
+  const allowed = window.currentUserRole ? (document.querySelector('.nav-item[data-screen="'+key+'"]')?.dataset.roles||'').split(',').includes(window.currentUserRole) : true;
+  if(!allowed){ showToast('Você não tem permissão para acessar esta tela'); return; }
+  navItems.forEach(i=>i.classList.remove('active'));
+  document.querySelector('.nav-item[data-screen="'+key+'"]')?.classList.add('active');
+  screens.forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+key).classList.add('active');
+  document.getElementById('topbarTitle').textContent = titles[key];
+  document.getElementById('sidebar').classList.remove('open');
+  document.querySelector('.content').scrollTop = 0;
+  if(window.onScreenChange) window.onScreenChange(key);
+}
+window.goToScreen = goToScreen;
+navItems.forEach(item=>{
+  item.addEventListener('click', ()=> goToScreen(item.dataset.screen));
+});
+
+// ---------- TABS ----------
+document.querySelectorAll('.tabs').forEach(group=>{
+  group.querySelectorAll('.tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      group.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      if(group.id==='reportTabs' && window.loadReportTab) window.loadReportTab(tab.dataset.report);
+    });
+  });
+});
+
+// ---------- CHIPS ----------
+document.querySelectorAll('.table-tools').forEach(group=>{
+  group.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      group.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      if(window.onChipChange) window.onChipChange(group.id, chip.dataset);
+    });
+  });
+});
+
+// ---------- PAY OPTIONS ----------
+document.querySelectorAll('.pdv-pay').forEach(group=>{
+  group.querySelectorAll('.pay-opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      group.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('active'));
+      opt.classList.add('active');
+      window.pdvPaymentMethod = opt.dataset.method;
+    });
+  });
+});
+
+// ---------- MODALS ----------
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+window.openModal = openModal;
+window.closeModal = closeModal;
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('show'); });
+});
+
+// ---------- TOAST ----------
+let toastTimer;
+function showToast(msg, isError){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.style.background = isError ? 'var(--red)' : 'var(--dark-green)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+window.showToast = showToast;
+
+// ---------- responsive menu button ----------
+function checkWidth(){
+  document.getElementById('menuBtn').style.display = window.innerWidth<=980 ? 'flex' : 'none';
+}
+checkWidth();
+window.addEventListener('resize', checkWidth);
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
