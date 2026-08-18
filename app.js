@@ -1,8 +1,30 @@
 /* ==========================================================================
    AgroGestor — lógica da aplicação
-   Armazenamento: localStorage (100% local, sem servidor).
-   Nenhum dado de exemplo/teste é criado — o sistema começa vazio.
+   Armazenamento: Firebase Firestore (nuvem), com cache local em localStorage
+   para acesso rápido/offline. Nenhum dado de exemplo/teste é criado — o
+   sistema começa vazio.
    ========================================================================== */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getFirestore, doc, getDoc, setDoc
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA7-i48NIdT33qZB9unrg9kDcBJRzCIj7E",
+  authDomain: "agrodias-e78ee.firebaseapp.com",
+  projectId: "agrodias-e78ee",
+  storageBucket: "agrodias-e78ee.firebasestorage.app",
+  messagingSenderId: "907032039355",
+  appId: "1:907032039355:web:de613daf03f41e8c4f7e9e",
+  measurementId: "G-REL932CEKM"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const firestore = getFirestore(fbApp);
+// Todo o sistema é salvo em um único documento na nuvem.
+// Se no futuro houver várias lojas/contas, isso pode virar um documento por loja.
+const CLOUD_DOC_REF = doc(firestore, 'agrodias', 'main');
 
 const DB_KEY = 'agrogestor_db_v1';
 const SESSION_KEY = 'agrogestor_session_v1';
@@ -58,31 +80,78 @@ function emptyDB(){
     saleCounter: 0
   };
 }
-function loadDB(){
+function mergeWithDefaults(parsed){
+  return Object.assign(emptyDB(), parsed, {settings: Object.assign(emptyDB().settings, (parsed&&parsed.settings)||{})});
+}
+function loadLocalCache(){
   try{
     const raw = localStorage.getItem(DB_KEY);
-    if(!raw) return emptyDB();
-    const parsed = JSON.parse(raw);
-    // merge with defaults in case of missing keys (future-proofing)
-    return Object.assign(emptyDB(), parsed, {settings: Object.assign(emptyDB().settings, parsed.settings||{})});
+    if(!raw) return null;
+    return mergeWithDefaults(JSON.parse(raw));
   }catch(e){
-    console.error('Erro ao carregar dados', e);
-    return emptyDB();
+    console.error('Erro ao carregar cache local', e);
+    return null;
   }
 }
-function saveDB(db){
+function saveLocalCache(db){
+  try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+  catch(e){ console.error('Erro ao salvar cache local', e); }
+}
+
+// Busca os dados na nuvem (Firestore). Se falhar (ex: sem internet),
+// usa o que estiver salvo localmente como fallback.
+async function loadDBFromCloud(){
   try{
-    localStorage.setItem(DB_KEY, JSON.stringify(db));
-    return true;
+    const snap = await getDoc(CLOUD_DOC_REF);
+    if(snap.exists()){
+      const db = mergeWithDefaults(snap.data());
+      saveLocalCache(db);
+      return db;
+    }
+    // documento ainda não existe na nuvem: começa vazio (ou usa cache local, se houver)
+    const cached = loadLocalCache();
+    return cached || emptyDB();
   }catch(e){
-    console.error('Erro ao salvar dados', e);
-    window.showToast && window.showToast('Não foi possível salvar os dados (armazenamento cheio?)', true);
-    return false;
+    console.error('Erro ao carregar dados da nuvem', e);
+    const cached = loadLocalCache();
+    window.showToast && window.showToast('Sem conexão com a nuvem — usando dados salvos neste dispositivo', true);
+    return cached || emptyDB();
   }
 }
 
-let DB = loadDB();
-function persist(){ saveDB(DB); }
+let DB = emptyDB();
+let persistTimer = null;
+let persistInFlight = false;
+let persistPending = false;
+
+async function saveDBToCloud(){
+  persistInFlight = true;
+  try{
+    await setDoc(CLOUD_DOC_REF, DB);
+  }catch(e){
+    console.error('Erro ao salvar dados na nuvem', e);
+    window.showToast && window.showToast('Não foi possível salvar na nuvem (verifique sua internet)', true);
+  }finally{
+    persistInFlight = false;
+    if(persistPending){ persistPending = false; saveDBToCloud(); }
+  }
+}
+
+// Salva imediatamente no cache local (rápido) e agenda o envio para a nuvem
+// com um pequeno atraso (debounce), evitando gravações excessivas quando
+// várias ações acontecem em sequência (ex: finalizar uma venda).
+function persist(){
+  saveLocalCache(DB);
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(()=>{
+    if(persistInFlight) persistPending = true;
+    else saveDBToCloud();
+  }, 400);
+}
+// Garante que a última alteração seja enviada mesmo se a página for fechada logo em seguida.
+window.addEventListener('beforeunload', ()=>{
+  if(persistTimer){ clearTimeout(persistTimer); saveDBToCloud(); }
+});
 
 /* ---------------------------------------------------------------------- */
 /* Session / Auth                                                          */
@@ -171,15 +240,20 @@ function enterApp(){
   document.getElementById('userRole').textContent = currentUser.cargo === 'admin' ? 'Administrador' : 'Funcionário';
   applyRoleVisibility();
   renderAll();
+  // funcionário não tem tela inicial de Dashboard (dados financeiros) — vai direto para o PDV
+  if(window.currentUserRole !== 'admin' && window.goToScreen){ window.goToScreen('vendas'); }
 }
 function initials(name){
   return (name||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase() || '?';
 }
 function applyRoleVisibility(){
-  document.querySelectorAll('.nav-item').forEach(item=>{
+  // qualquer elemento com data-roles (nav, botões, etc.) obedece à mesma regra
+  document.querySelectorAll('[data-roles]').forEach(item=>{
     const roles = (item.dataset.roles||'').split(',');
-    item.style.display = roles.includes(window.currentUserRole) ? '' : 'none';
+    const allowed = roles.includes(window.currentUserRole);
+    item.style.display = allowed ? '' : 'none';
   });
+  document.body.classList.toggle('role-funcionario', window.currentUserRole === 'funcionario');
 }
 function logout(){
   clearSession();
@@ -440,11 +514,11 @@ function renderDashboard(){
       const cust = s.customerId ? DB.customers.find(c=>c.id===s.customerId) : null;
       const statusTag = s.paymentMethod==='fiado' ? '<span class="tag low">Fiado</span>' : '<span class="tag ok">Pago</span>';
       return `<tr>
-        <td>#${escapeHtml(s.numero)}</td>
-        <td>${escapeHtml(cust?cust.nome:'Consumidor final')}</td>
-        <td>${s.items.reduce((a,i)=>a+i.qtd,0)}</td>
-        <td>${fmtMoney(s.total)}</td>
-        <td>${statusTag}</td>
+        <td data-label="Venda">#${escapeHtml(s.numero)}</td>
+        <td data-label="Cliente">${escapeHtml(cust?cust.nome:'Consumidor final')}</td>
+        <td data-label="Itens">${s.items.reduce((a,i)=>a+i.qtd,0)}</td>
+        <td data-label="Total">${fmtMoney(s.total)}</td>
+        <td data-label="Status">${statusTag}</td>
         <td><div class="row-actions"><button onclick="window.printReceipt('${s.id}')" title="Imprimir">🖨️</button></div></td>
       </tr>`;
     }).join('');
@@ -469,9 +543,9 @@ function renderCategories(){
   bodyEl.innerHTML = DB.categories.map(c=>{
     const count = DB.products.filter(p=>p.categoriaId===c.id).length;
     return `<tr>
-      <td>${escapeHtml(c.nome)}</td>
-      <td>${count}</td>
-      <td>${fmtDateShort(c.updatedAt||c.createdAt)}</td>
+      <td data-label="Categoria">${escapeHtml(c.nome)}</td>
+      <td data-label="Produtos">${count}</td>
+      <td data-label="Última atualização">${fmtDateShort(c.updatedAt||c.createdAt)}</td>
       <td><div class="row-actions">
         <button onclick="window.editCategory('${c.id}')" title="Editar">✎</button>
         <button onclick="window.deleteCategory('${c.id}')" title="Excluir">🗑️</button>
@@ -559,6 +633,7 @@ function renderProducts(){
     body.innerHTML = '<tr><td colspan="7" class="empty-state">Nenhum produto encontrado com esse filtro.</td></tr>';
     return;
   }
+  const isAdmin = window.currentUserRole === 'admin';
   body.innerHTML = list.map(p=>{
     const cat = DB.categories.find(c=>c.id===p.categoriaId);
     let statusTag = '<span class="tag ok">Em estoque</span>';
@@ -566,15 +641,15 @@ function renderProducts(){
     else if(Number(p.estoque)<=Number(p.estoqueMin)) statusTag = '<span class="tag low">Estoque baixo</span>';
     return `<tr>
       <td><div class="cell-main"><div class="thumb">${p.imagem?`<img src="${p.imagem}" style="width:100%;height:100%;object-fit:cover;border-radius:9px;">`:'📦'}</div><div class="t"><b>${escapeHtml(p.nome)}</b><small>${escapeHtml(p.barcode||'—')}</small></div></div></td>
-      <td>${escapeHtml(cat?cat.nome:'—')}</td>
-      <td>${escapeHtml(p.sku||'—')}</td>
-      <td>${fmtMoney(p.preco)}</td>
-      <td>${p.estoque}</td>
-      <td>${statusTag}</td>
-      <td><div class="row-actions">
+      <td data-label="Categoria">${escapeHtml(cat?cat.nome:'—')}</td>
+      <td data-label="SKU">${escapeHtml(p.sku||'—')}</td>
+      <td data-label="Preço">${fmtMoney(p.preco)}</td>
+      <td data-label="Estoque">${p.estoque}</td>
+      <td data-label="Status">${statusTag}</td>
+      <td>${isAdmin ? `<div class="row-actions">
         <button onclick="window.editProduct('${p.id}')" title="Editar">✎</button>
         <button onclick="window.deleteProduct('${p.id}')" title="Excluir">🗑️</button>
-      </div></td>
+      </div>` : ''}</td>
     </tr>`;
   }).join('');
 }
@@ -589,6 +664,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 window.saveProduct = function(){
+  if(window.currentUserRole !== 'admin'){ window.showToast('Você não tem permissão para editar produtos', true); closeModal('modal-produto'); return; }
   const id = document.getElementById('prodId').value;
   const nome = document.getElementById('prodNome').value.trim();
   const categoriaId = document.getElementById('prodCategoria').value;
@@ -628,6 +704,7 @@ window.saveProduct = function(){
   }
 };
 window.editProduct = function(id){
+  if(window.currentUserRole !== 'admin'){ window.showToast('Você não tem permissão para editar produtos', true); return; }
   const p = DB.products.find(x=>x.id===id);
   if(!p) return;
   populateSelects();
@@ -645,6 +722,7 @@ window.editProduct = function(id){
   openModal('modal-produto');
 };
 window.deleteProduct = function(id){
+  if(window.currentUserRole !== 'admin'){ window.showToast('Você não tem permissão para excluir produtos', true); return; }
   if(!confirm('Excluir este produto? Essa ação não pode ser desfeita.')) return;
   DB.products = DB.products.filter(p=>p.id!==id);
   persist();
@@ -682,11 +760,11 @@ function renderStock(){
     if(Number(p.estoque)<=0) statusTag = '<span class="tag out">Esgotado</span>';
     else if(Number(p.estoque)<=Number(p.estoqueMin)) statusTag = '<span class="tag low">Baixo</span>';
     return `<tr>
-      <td>${escapeHtml(p.nome)}</td>
-      <td>${p.estoqueMin}</td>
-      <td>${p.estoque}</td>
-      <td style="width:140px"><div class="progress"><i style="width:${pct}%"></i></div></td>
-      <td>${statusTag}</td>
+      <td data-label="Produto">${escapeHtml(p.nome)}</td>
+      <td data-label="Mín.">${p.estoqueMin}</td>
+      <td data-label="Atual">${p.estoque}</td>
+      <td data-label="Nível" style="width:140px"><div class="progress"><i style="width:${pct}%"></i></div></td>
+      <td data-label="Status">${statusTag}</td>
     </tr>`;
   }).join('');
 }
@@ -751,11 +829,11 @@ function renderCustomers(){
       : `<span class="tag ok">R$ 0,00</span>`;
     return `<tr>
       <td><div class="cell-main"><div class="thumb">👤</div><div class="t"><b>${escapeHtml(c.nome)}</b><small>${c.tipo==='produtor'?'Produtor rural':c.tipo==='revenda'?'Revenda':'Pessoa física'}</small></div></div></td>
-      <td>${escapeHtml(c.telefone||'—')}</td>
-      <td>${escapeHtml(c.cidade||'—')}</td>
-      <td>${c.comprasCount||0}</td>
-      <td>${fmtMoney(c.totalGasto||0)}</td>
-      <td>${saldoHtml}</td>
+      <td data-label="Contato">${escapeHtml(c.telefone||'—')}</td>
+      <td data-label="Cidade">${escapeHtml(c.cidade||'—')}</td>
+      <td data-label="Compras">${c.comprasCount||0}</td>
+      <td data-label="Total gasto">${fmtMoney(c.totalGasto||0)}</td>
+      <td data-label="Saldo fiado">${saldoHtml}</td>
       <td><div class="row-actions">
         ${c.saldoFiado>0?`<button onclick="window.openFiadoModal('${c.id}')" title="Receber pagamento">💰</button>`:''}
         <button onclick="window.printFiadoStatement('${c.id}')" title="Imprimir extrato">🖨️</button>
@@ -851,11 +929,11 @@ function renderSuppliers(){
   }
   body.innerHTML = DB.suppliers.map(s=>`
     <tr>
-      <td>${escapeHtml(s.nome)}</td>
-      <td>${escapeHtml(s.cnpj||'—')}</td>
-      <td>${escapeHtml(s.categoria||'—')}</td>
-      <td>${s.prazo?s.prazo+' dias':'—'}</td>
-      <td><span class="tag ${s.ativo?'ok':'neutral'}">${s.ativo?'Ativo':'Inativo'}</span></td>
+      <td data-label="Fornecedor">${escapeHtml(s.nome)}</td>
+      <td data-label="CNPJ">${escapeHtml(s.cnpj||'—')}</td>
+      <td data-label="Categoria fornecida">${escapeHtml(s.categoria||'—')}</td>
+      <td data-label="Prazo médio">${s.prazo?s.prazo+' dias':'—'}</td>
+      <td data-label="Status"><span class="tag ${s.ativo?'ok':'neutral'}">${s.ativo?'Ativo':'Inativo'}</span></td>
       <td><div class="row-actions">
         <button onclick="window.editSupplier('${s.id}')" title="Editar">✎</button>
         <button onclick="window.deleteSupplier('${s.id}')" title="Excluir">🗑️</button>
@@ -920,10 +998,10 @@ function renderEmployees(){
   document.getElementById('employeesCount').textContent = `${DB.users.length} pessoa(s) na equipe`;
   body.innerHTML = DB.users.map(u=>`
     <tr>
-      <td>${escapeHtml(u.nome)}</td>
-      <td>${u.cargo==='admin'?'Administrador':'Funcionário (caixa)'}</td>
-      <td>${escapeHtml(u.email)}</td>
-      <td><span class="tag ${u.ativo?'ok':'neutral'}">${u.ativo?'Ativo':'Inativo'}</span></td>
+      <td data-label="Funcionário">${escapeHtml(u.nome)}</td>
+      <td data-label="Cargo">${u.cargo==='admin'?'Administrador':'Funcionário (caixa)'}</td>
+      <td data-label="E-mail">${escapeHtml(u.email)}</td>
+      <td data-label="Status"><span class="tag ${u.ativo?'ok':'neutral'}">${u.ativo?'Ativo':'Inativo'}</span></td>
       <td><div class="row-actions">
         ${u.id!==currentUser.id?`<button onclick="window.toggleEmployee('${u.id}')" title="${u.ativo?'Desativar':'Ativar'}">${u.ativo?'⏸️':'▶️'}</button>`:''}
         ${(u.id!==currentUser.id && DB.users.filter(x=>x.ativo).length>1)?`<button onclick="window.deleteEmployee('${u.id}')" title="Excluir">🗑️</button>`:''}
@@ -1303,7 +1381,7 @@ function renderReports(kind){
     tableBody.innerHTML = top.length ? top.map(p=>{
       const prod = DB.products.find(x=>x.nome===p.nome);
       const cat = prod ? DB.categories.find(c=>c.id===prod.categoriaId) : null;
-      return `<tr><td>${escapeHtml(p.nome)}</td><td>${escapeHtml(cat?cat.nome:'—')}</td><td>${p.qtd}</td><td>${fmtMoney(p.receita)}</td></tr>`;
+      return `<tr><td data-label="Produto">${escapeHtml(p.nome)}</td><td data-label="Categoria">${escapeHtml(cat?cat.nome:'—')}</td><td data-label="Qtd. vendida">${p.qtd}</td><td data-label="Receita">${fmtMoney(p.receita)}</td></tr>`;
     }).join('') : '<tr><td colspan="4" class="empty-state">Nenhuma venda registrada no período selecionado.</td></tr>';
   }
 
@@ -1325,7 +1403,7 @@ function renderReports(kind){
     tableTitle.textContent='Itens com estoque baixo ou esgotado';
     tableHead.innerHTML = '<tr><th>Produto</th><th>Estoque atual</th><th>Mínimo</th><th>Status</th></tr>';
     const alertList = DB.products.filter(p=>Number(p.estoque)<=Number(p.estoqueMin));
-    tableBody.innerHTML = alertList.length ? alertList.map(p=>`<tr><td>${escapeHtml(p.nome)}</td><td>${p.estoque}</td><td>${p.estoqueMin}</td><td>${Number(p.estoque)<=0?'<span class="tag out">Esgotado</span>':'<span class="tag low">Baixo</span>'}</td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">Nenhum item em alerta.</td></tr>';
+    tableBody.innerHTML = alertList.length ? alertList.map(p=>`<tr><td data-label="Produto">${escapeHtml(p.nome)}</td><td data-label="Estoque atual">${p.estoque}</td><td data-label="Mínimo">${p.estoqueMin}</td><td data-label="Status">${Number(p.estoque)<=0?'<span class="tag out">Esgotado</span>':'<span class="tag low">Baixo</span>'}</td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">Nenhum item em alerta.</td></tr>';
   }
 
   else if(kind==='financeiro'){
@@ -1339,7 +1417,7 @@ function renderReports(kind){
     legendEl.innerHTML = fiadoCustomers.length ? fiadoCustomers.slice(0,6).map(c=>`<div class="legend-row"><span class="sw" style="background:var(--red)"></span><div class="txt">${escapeHtml(c.nome)}</div><b>${fmtMoney(c.saldoFiado)}</b></div>`).join('') : '<div class="empty-state">Nenhum fiado em aberto.</div>';
     tableTitle.textContent='Extrato de fiados em aberto';
     tableHead.innerHTML = '<tr><th>Cliente</th><th>Telefone</th><th>Saldo devedor</th><th></th></tr>';
-    tableBody.innerHTML = fiadoCustomers.length ? fiadoCustomers.map(c=>`<tr><td>${escapeHtml(c.nome)}</td><td>${escapeHtml(c.telefone||'—')}</td><td>${fmtMoney(c.saldoFiado)}</td><td><div class="row-actions"><button onclick="window.printFiadoStatement('${c.id}')" title="Imprimir">🖨️</button><button onclick="window.openFiadoModal('${c.id}')" title="Receber">💰</button></div></td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">Nenhum fiado em aberto.</td></tr>';
+    tableBody.innerHTML = fiadoCustomers.length ? fiadoCustomers.map(c=>`<tr><td data-label="Cliente">${escapeHtml(c.nome)}</td><td data-label="Telefone">${escapeHtml(c.telefone||'—')}</td><td data-label="Saldo devedor">${fmtMoney(c.saldoFiado)}</td><td><div class="row-actions"><button onclick="window.printFiadoStatement('${c.id}')" title="Imprimir">🖨️</button><button onclick="window.openFiadoModal('${c.id}')" title="Receber">💰</button></div></td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">Nenhum fiado em aberto.</td></tr>';
   }
 
   else if(kind==='clientes'){
@@ -1353,7 +1431,7 @@ function renderReports(kind){
     legendEl.innerHTML = topCust.length ? topCust.map(c=>`<div class="legend-row"><span class="sw" style="background:var(--olive)"></span><div class="txt">${escapeHtml(c.nome)}</div><b>${fmtMoney(c.totalGasto||0)}</b></div>`).join('') : '<div class="empty-state">Nenhum cliente cadastrado.</div>';
     tableTitle.textContent='Base de clientes';
     tableHead.innerHTML='<tr><th>Cliente</th><th>Compras</th><th>Total gasto</th><th>Saldo fiado</th></tr>';
-    tableBody.innerHTML = DB.customers.length ? DB.customers.map(c=>`<tr><td>${escapeHtml(c.nome)}</td><td>${c.comprasCount||0}</td><td>${fmtMoney(c.totalGasto||0)}</td><td>${fmtMoney(c.saldoFiado||0)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">Nenhum cliente cadastrado.</td></tr>';
+    tableBody.innerHTML = DB.customers.length ? DB.customers.map(c=>`<tr><td data-label="Cliente">${escapeHtml(c.nome)}</td><td data-label="Compras">${c.comprasCount||0}</td><td data-label="Total gasto">${fmtMoney(c.totalGasto||0)}</td><td data-label="Saldo fiado">${fmtMoney(c.saldoFiado||0)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">Nenhum cliente cadastrado.</td></tr>';
   }
 
   function legendSub_safe(t){ if(legendEl_sub()) legendEl_sub().textContent = t; }
@@ -1526,12 +1604,20 @@ document.addEventListener('DOMContentLoaded', ()=>{
 /* ---------------------------------------------------------------------- */
 /* BOOT                                                                     */
 /* ---------------------------------------------------------------------- */
-document.addEventListener('DOMContentLoaded', ()=>{
+async function boot(){
   const form = document.getElementById('loginForm');
   form.addEventListener('submit', handleLoginSubmit);
   const profileBtn = document.getElementById('profileMenuBtn');
   if(profileBtn) profileBtn.addEventListener('click', ()=>window.handleProfileClick());
+
+  // Carrega os dados da nuvem antes de liberar o app
+  DB = await loadDBFromCloud();
+
+  const loadingEl = document.getElementById('cloud-loading');
+  if(loadingEl) loadingEl.style.display = 'none';
+
   if(!tryAutoLogin()){
     initLoginScreen();
   }
-});
+}
+document.addEventListener('DOMContentLoaded', boot);
